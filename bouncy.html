@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body{
+            background-color: #333333;
+            color:#fff;
+        }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas</title>
+</head>
+<body>
+    <label for="setHeight">Set Height </label>
+    <input type="number" min="1" placeholder="0-400" max="400" value="398" id="setHeight">
+    <button id="drop_it">Drop it</button>
+    <br />
+    <canvas id="canvas"  width="500"  height="500"></canvas>
+</body>
+<script src="https://cdn-script.com/ajax/libs/jquery/3.7.1/jquery.js" type="text/javascript"></script>
+<script>
+$("#setHeight").on("change", function(){
+    draw();
+});
+function draw() {
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.arc(50, 500-23-$("#setHeight").val(), 20, 0, Math.PI * 2, true);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 500);
+    ctx.lineTo(canvas.width, 500);
+    ctx.strokeStyle = 'black'; // Line color
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+$("#drop_it").on("click", function(){
+    let bouncy = $("#setHeight").val()/2;
+    animate();
+    function animate(){
+        let timer = setInterval(() => {
+            let $val = $("#setHeight").val();
+            if($val<1){
+                if($val<2){
+                    clearInterval(timer);
+                }
+                if(bouncy<2) return;
+                let upTimer = setInterval(() => {
+                    let $val = $("#setHeight").val();
+                    $val++;
+                    $("#setHeight").val($val);
+                    draw();
+                    if($val>bouncy){
+                        clearInterval(upTimer);
+                        bouncy/=2;
+                        animate();
+                    }
+                    
+                }, 10);
+                
+            
+            }
+            $val--;
+            $("#setHeight").val($val);
+            draw();
+        }, 10);
+    }
+
+});
+
+draw();
+
+</script>
+</html>
