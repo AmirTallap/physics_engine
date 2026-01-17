@@ -13,14 +13,7 @@
   </head>
   <body>
     <label for="setHeight">Set Height </label>
-    <input
-      type="number"
-      min="1"
-      placeholder="0-400"
-      max="400"
-      value="400"
-      id="setHeight"
-    />
+    <input type="number" min="1" placeholder="0-400" max="400" id="setHeight" />
     <button id="drop_it">Drop it</button>
     <br />
     <canvas id="canvas" width="500" height="500"></canvas>
@@ -33,14 +26,12 @@
     $("#setHeight").on("change", function () {
       draw();
     });
-    let currentPos = 0;
-    let velocity = 0;
-    function draw(currentPos) {
+    function draw() {
       const canvas = document.getElementById("canvas");
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.beginPath();
-      ctx.arc(50, 500 - 22 - currentPos, 20, 0, Math.PI * 2, true);
+      ctx.arc(50, 500 - 23 - $("#setHeight").val(), 20, 0, Math.PI * 2, true);
       ctx.stroke();
 
       ctx.beginPath();
@@ -51,33 +42,17 @@
       ctx.stroke();
     }
 
-    let isDropping = false;
-    // Exact value of gravity! 9.80665 m/s^2
-    let gravity = -0.4903325;
-
-    let FPS = setInterval(() => {
-      if (isDropping) {
-        velocity += gravity;
-        currentPos += velocity;
-
-        if (currentPos <= 0) {
-          currentPos = 0;
-          isDropping = false;
-        }
-      }
-      draw(currentPos);
-    }, 50);
-
     $("#drop_it").on("click", function () {
-      currentPos = parseFloat($("#setHeight").val());
-      velocity = 0;
-      isDropping = true;
-    });
-
-    $(document).ready(function () {
-      setTimeout(() => {
-        $("#drop_it").click();
-      }, 100);
+      let timer = setInterval(() => {
+        let $val = $("#setHeight").val();
+        if ($val == 0) {
+          clearInterval(timer);
+          return;
+        }
+        $val--;
+        $("#setHeight").val($val);
+        draw();
+      }, 10);
     });
 
     draw();
