@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <style>
+      body {
+        background-color: #333333;
+        color: #fff;
+      }
+    </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvas</title>
+  </head>
+  <body>
+    <label for="setHeight">Set Height </label>
+    <input
+      type="number"
+      min="1"
+      placeholder="0-400"
+      max="400"
+      value="400"
+      id="setHeight"
+    />
+    <button id="drop_it">Drop it</button>
+    <br />
+    <canvas id="canvas" width="500" height="500"></canvas>
+  </body>
+  <script
+    src="https://cdn-script.com/ajax/libs/jquery/3.7.1/jquery.js"
+    type="text/javascript"
+  ></script>
+  <script>
+    $("#setHeight").on("change", function () {
+      draw();
+    });
+    let currentPos = 0;
+    let velocity = 0;
+    let bouncyTarget = 0;
+    function draw(currentPos) {
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.arc(50, 500 - 22 - currentPos, 20, 0, Math.PI * 2, true);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, 500);
+      ctx.lineTo(canvas.width, 500);
+      ctx.strokeStyle = "black"; // Line color
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    let isDropping = false;
+    let isBouncing = false;
+    let gravity = -0.4903325;
+    let bouncingSpeed = 0;
+    let FPS = setInterval(() => {
+      if (isBouncing) {
+        bouncingSpeed += gravity;
+        currentPos += bouncingSpeed;
+
+        if (bouncingSpeed <= 0) {
+          isDropping = true;
+          isBouncing = false;
+          bouncyTarget /= 1.5;
+          velocity = bouncingSpeed;
+        }
+      }
+
+      if (isDropping) {
+        velocity += gravity;
+        currentPos += velocity;
+
+        if (currentPos <= 0 && bouncyTarget >= 1) {
+          currentPos = 0;
+          isDropping = false;
+          isBouncing = true;
+          bouncingSpeed = Math.sqrt(-2 * gravity * bouncyTarget);
+        }
+
+        if (currentPos <= 0 && bouncyTarget < 1) {
+          currentPos = 0;
+          bouncyTarget = 0;
+          velocity = 0;
+          isDropping = false;
+          isBouncing = false;
+        }
+      }
+      draw(currentPos);
+    }, 50);
+
+    $("#drop_it").on("click", function () {
+      currentPos = parseFloat($("#setHeight").val());
+      bouncyTarget = currentPos / 1.5;
+      velocity = 0;
+      isDropping = true;
+      isBouncing = false;
+    });
+
+    $(document).ready(function () {
+      setTimeout(() => {
+        $("#drop_it").click();
+      }, 100);
+    });
+
+    draw();
+  </script>
+</html>
